@@ -93,9 +93,10 @@ the schema and this list:
 7. No record twice in one list of embedded references, and no registry entry twice in one
    list of External Ids: no person twice in one `people` list (§6.20), no species twice in
    one dive's `sightings` (§6.3a), no gear item twice in one dive's `cylinders` (§6.3), and
-   no two entries of a dive site's or a species' `external_ids` (§6.10, §6.11) with the same
-   `registry` and the same `identifier`, compared exactly. The schema holds a list of bare
-   uuids to the same rule with `uniqueItems`, and cannot hold these: it compares whole
+   no two entries of a dive site's, a species' or a contact's `external_ids` (§6.10, §6.11,
+   §6.18) with the same `registry` and the same `identifier`, compared exactly. The schema
+   holds a list of bare uuids to the same rule with `uniqueItems`, and cannot hold these:
+   it compares whole
    items, and two references to one thing are two different objects to it whenever
    anything beside what they name differs — one person under two roles, one species with
    two counts, one vessel at two pressures, one registry entry with `extensions` on one
@@ -286,15 +287,16 @@ site or animal species in two different logbooks will carry two unrelated uuids.
 names a shared reality is an identity from outside the logbook. The `worms` entry among a
 species' `external_ids` (§6.11) names the same taxon everywhere, and that identity, not the
 uuid, is the interchange key. A dive site's `external_ids` (§6.10) name the place's entries in
-registries outside the logbook, and two entries with the same `registry` and `identifier`
-name the same registry entry — which is evidence that two sites are one place, and not
-proof. A site may carry several entries, and two sites of one logbook may share one,
-since nothing promises that a registry's object is as fine as a diver's site. So a reader
-matching the sites of two logbooks MUST NOT take two sites for one on the strength of an
-entry unless that entry sits on exactly one site on each side.
+registries outside the logbook, and a contact's (§6.18) the party's, and two entries with the
+same `registry` and `identifier` name the same registry entry — which is evidence that two
+sites are one place, or two contacts one party, and not proof. A site or a contact may carry
+several entries, and two sites or two contacts of one logbook may share one, since nothing
+promises that a registry's object is as fine as a diver's record. So a reader matching the
+sites or the contacts of two logbooks MUST NOT take two records for one on the strength of an
+entry unless that entry sits on exactly one record of that collection on each side.
 
 Embedded objects (sightings, cylinders, recordings, profile, trip parts, locations,
-addresses, positions, person references, a site's or a species' External Ids, a record's
+addresses, positions, person references, a site's, a species' or a contact's External Ids, a record's
 Links, a diver's emergency contacts and insurances) have no independent identity; stored-file records (§6.7) do carry a `uuid`
 because files are addressable objects in the source logbook. An embedded object may still **reference** a
 record: a sighting names the species seen (§6.3a), a cylinder the gear item it is (§6.3), a
@@ -982,12 +984,12 @@ depth range the place's: `depth_from` and `depth_to` are where the site is dived
 walk of one diver's dives derives.
 
 An **External Id** is an embedded object, with no uuid, naming a record's entry in one
-registry outside the logbook — a dive site's here, a species' in §6.11. Its two members are
-REQUIRED: `registry` (string), the registry's name, in §5.5's producer-key form
-`^[a-z0-9][a-z0-9._-]*$`, and `identifier` (string, 1–255), what the registry calls the
-place or the taxon. Like every object this specification defines, it MAY carry
-`extensions`. This version names three registries, and the schema holds the identifier of
-each to its form:
+registry outside the logbook — a dive site's here, a species' in §6.11 and a contact's in
+§6.18. Its two members are REQUIRED: `registry` (string), the registry's name, in §5.5's
+producer-key form `^[a-z0-9][a-z0-9._-]*$`, and `identifier` (string, 1–255), what the
+registry calls the place, the taxon or the party. Like every object this specification
+defines, it MAY carry `extensions`. This version names three registries, and the schema
+holds the identifier of each to its form:
 
 | `registry` | `identifier` |
 | --- | --- |
@@ -1006,12 +1008,13 @@ conforming.
 exactly** — no trimming and no case-folding, the forms above being exact. An equal pair
 names the same registry entry. On two sites that is evidence that they are one place and
 not proof of it (§5.3): a site may carry several entries of one registry, and two sites may
-carry one entry. On two species an equal `worms` pair names one taxon (§6.11).
+carry one entry. On two contacts it is evidence on the same terms that they are one party
+(§6.18). On two species an equal `worms` pair names one taxon (§6.11).
 
 **OpenStreetMap does not promise that an element's number is permanent**: an element can be
-deleted and its place mapped again under another number. An `openstreetmap` entry names the
-element as it was when the writer recorded it, and a reader that finds nothing under it
-treats that as no match, not as a defect in the document.
+deleted and the same place or the same business mapped again under another number. An
+`openstreetmap` entry names the element as it was when the writer recorded it, and a reader
+that finds nothing under it treats that as no match, not as a defect in the document.
 
 **A site's tags and a dive's are one vocabulary**, the same diver's labels: `wreck` on a
 site and `wreck` on a dive are one tag, compared as §3 compares two tags on one dive.
@@ -1204,7 +1207,8 @@ name with an optional `<address>`, `<contact>` and `<notes>`, differing in a fie
 each; a resort that runs dives, rents rooms and sells gear is one record here, not three
 copies that drift apart. And like a dive site, a contact is the diver's own record rather
 than an entry in a shared directory: the same shop in two logbooks is two records with
-unrelated uuids (§5.3).
+unrelated uuids (§5.3). Its `external_ids` say where a registry outside the logbook lists the
+party, and do not make the record that listing.
 
 | member | type | presence | constraints / meaning |
 | --- | --- | --- | --- |
@@ -1216,6 +1220,7 @@ unrelated uuids (§5.3).
 | `links` | array of Link | O | The contact's addresses — its site, a booking page, its social accounts — in the diver's own order. A Link is below. |
 | `address` | Address (§6.19) | O | Where the contact is. |
 | `position` | Position | O | §6's Position object — where the contact is on a map: its door, its pier, its mooring. Placed by the diver, typed, or taken from a directory the diver picked the contact from. Writers MUST NOT fill it from `address`, and readers MUST NOT derive either from the other (§5.4); an application that offers the diver a point for an address, and stores what the diver then saves, is behaving as an application, on §6.10's terms. |
+| `external_ids` | array of External Id | O | The party's entries in registries outside the logbook (§6.10) — its OpenStreetMap element, its Wikidata item. No entry twice (§3), in no meaningful order, and added only as below. |
 | `notes` | string | O | |
 | `created_at` | date-time | O | §5.7. |
 
@@ -1236,6 +1241,13 @@ overlapping value would file one party two ways. **A role is what the contact is
 what one reference used it for** — a dive's `contact_uuid` names the contact that ran the
 dive whatever roles that contact carries. An empty `roles` records nothing an absent one does
 not.
+
+**A writer adds an entry to a contact's `external_ids` only when it knows the
+correspondence**: the contact was taken from that registry's record, or the diver said which
+record it is. It never derives one from the contact's name, its address or its position (§5.4)
+— businesses share names, and the registry's element nearest a point is a guess, not a fact
+the logbook recorded. An entry shared by two contacts is evidence that they are one party and
+never proof (§5.3).
 
 A **Link** is an embedded object, with no uuid, naming one address the diver keeps on a
 record — a contact's here, and a trip's (§6.8), a gear item's (§6.12), a course's (§6.17)
@@ -1300,8 +1312,8 @@ or a dive site is.
 | `created_at` | date-time | O | §5.7. |
 
 **It carries no identity for the person, and that is deliberate.** An identity would have
-to name the same person in every logbook, and nothing a writer holds does, where a place and
-a taxon have registries that do (§6.10, §6.11). A diver's
+to name the same person in every logbook, and nothing a writer holds does, where a place,
+a taxon and a business have registries that do (§6.10, §6.11, §6.18). A diver's
 `uuid` (§6.1) is one application's identifier, which a reader importing a logbook never
 applies to its own account, so one person holds unrelated diver uuids in two applications'
 files; and a converter reading a format whose owner carries no identifier of its own
@@ -1420,10 +1432,10 @@ one. Beyond generic JSON concerns:
 - **A DiveJSON document is a personal dossier.** By design it is a *complete* logbook:
   precise timestamped positions (dive-site coordinates, per-dive entry/exit satellite
   fixes, and the locality centres and bounding boxes a trip part and a dive site each
-  carry) that together form a movement history, and the registry entries a dive site
-  carries (§6.10), which name a place the diver has been as exactly as its pin does and
-  which anyone can look up; the diver's name, email address, phone number and date of
-  birth, their dive insurance, and their heart rate through every dive whose computer
+  carry) that together form a movement history, and the registry entries a dive site and
+  a contact carry (§6.10, §6.18), which name a place the diver has been, or a party they
+  dealt with, as exactly as a pin does and which anyone can look up; the diver's name, email
+  address, phone number and date of birth, their dive insurance, and their heart rate through every dive whose computer
   measured one (§6.4), which is data about their health; an emergency contact's name and phone number, and the
   people the diver was with — their names, emails, phones, the
   diver's notes about them and their links (§6.20), which point at their accounts outside
