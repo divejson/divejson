@@ -7,6 +7,28 @@ repositories.
 
 ## Unreleased
 
+- **A contact carries `external_ids` (§3, §5.3, §6.10, §6.18, §6.20, §9).** A contact taken
+  from a registry's record of a business — an OpenStreetMap element, a Wikidata item — kept
+  nothing that said which record it was, though a dive site and a species already carry the
+  same correspondence. §6.18's Contact gains an OPTIONAL `external_ids` after `position`, an
+  array of §6.10's External Id with the same members, the same named registries and the same
+  forms, no entry twice and in no meaningful order. A writer adds an entry only where it
+  knows the correspondence, because the contact was taken from that record or the diver said
+  which it is, and never derives one from a name, an address or a position. §3's rule 7
+  reaches a contact's entries, §5.3's caution holds for contacts as for sites — an entry two
+  contacts share is evidence that they are one party and not proof, and a reader matching two
+  logbooks' contacts takes two for one on an entry only when it sits on exactly one contact
+  on each side — §5.3 names a contact's External Ids among the embedded objects, §6.20 names
+  a business among what registries identify, and §9 counts the entries in the dossier. The
+  member is additive, so it lands inside 1.0 with `$id`, `title` and `version` untouched.
+  `technical-dive` and the UDDF writer's `contacts` pair each give the contact that carries
+  every member an `openstreetmap` entry, and `fixtures/invalid/` gains a contact carrying one
+  entry twice, byte for byte, and one carrying it twice with `extensions` on the second.
+
+  **UDDF has no slot for it in either direction.** None of a contact's shapes carries an
+  identifier from outside the file, so `docs/uddf-writing.md` reports the member dropped and
+  `docs/uddf-mapping.md` says a reader never fills it. No expected `.uddf` changes.
+
 - **Contacts, people, courses, gear items and trips carry `links`, and a contact's `website`
   becomes one (§5.3, §6.8, §6.12, §6.17, §6.18, §6.20, §9).** A contact held one address and
   the records beside it held none, though a school has a booking page and social accounts, a
