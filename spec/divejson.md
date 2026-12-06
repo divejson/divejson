@@ -297,7 +297,7 @@ entry unless that entry sits on exactly one record of that collection on each si
 
 Embedded objects (sightings, cylinders, recordings, profile, trip parts, locations,
 addresses, positions, person references, a site's, a species' or a contact's External Ids, a record's
-Links, a diver's emergency contacts and insurances) have no independent identity; stored-file records (§6.7) do carry a `uuid`
+Links, a diver's emergency contacts, insurances and memberships) have no independent identity; stored-file records (§6.7) do carry a `uuid`
 because files are addressable objects in the source logbook. An embedded object may still **reference** a
 record: a sighting names the species seen (§6.3a), a cylinder the gear item it is (§6.3), a
 trip part the contact the diver stayed at (§6.9a) and a person reference a person (§6.20),
@@ -433,6 +433,7 @@ importers.
 | `born_on` | date | O | The diver's date of birth. |
 | `emergency_contacts` | array of Emergency Contact | O | The people to call if something happens to the diver, **in the order they are to be called**: the first is called first. Writers MUST preserve that order and readers MUST NOT re-sort it. |
 | `insurances` | array of Insurance | O | The diver's dive insurance, one element per policy, in the source's own order. |
+| `memberships` | array of Membership | O | The organisations the diver belongs to — a training agency, a federation, a club — one element per membership, in the source's own order. |
 | `portrait_file` | Stored File | O | §6.7 — a photograph that identifies the diver to another person: head and shoulders, the face visible. It is the picture as the diver supplied it, whole, and each reader crops it to its own frame; the format says nothing about proportions. One file rather than an array, which would let a document claim two portraits of one person. |
 | `created_at` | date-time | O | When the account or logbook was created. |
 
@@ -450,13 +451,26 @@ it (a policy number, a member number), and `expires_on` (date), the last day of 
 number with no insurer beside it identifies nothing, which is why `provider` is the member
 an insurance cannot omit.
 
+A **Membership** is an embedded object, with no uuid, carrying a REQUIRED `organisation`
+(string, 1–255) — the agency, federation or club, as the diver names it — and two OPTIONAL
+members: `number` (string, ≤ 64), the member number as the organisation prints it, and
+`website` (string), the organisation's site, constrained exactly as a Link's `url` (§6.18)
+is: ≤ 512, absolute with its scheme, no whitespace, and never dereferenced by a processor.
+`organisation` is free text and not §6.16's `agency` vocabulary on purpose: a diver belongs
+to clubs and national federations that issue no cards, and a closed list seeded for card
+issuers would turn nearly every one of them into `"other"`. A membership is what an
+organisation knows the diver by as a member, not what covers them: a dive insurer's member
+or policy number is an Insurance's `number`, in `insurances`, even where the insurer calls
+its customers members. As with an insurance, a number with no organisation beside it
+identifies nothing, which is why `organisation` is the member a membership cannot omit.
+
 Application preferences (display units, notification settings) are not logbook data and
 have no core members; the reference implementation carries its own under its producer
 key, e.g. `"extensions": {"opendiving": {"units": "metric", "gear_service_emails":
 true}}`. Readers importing a logbook into an existing account MUST NOT let any diver
 member overwrite the destination account's own identity or settings — its name, handle,
 sign-in address and preferences — and SHOULD NOT apply `email`, `phone`, `born_on`,
-`emergency_contacts`, `insurances` or `portrait_file` to it without the importing diver
+`emergency_contacts`, `insurances`, `memberships` or `portrait_file` to it without the importing diver
 confirming them. Nothing in a document tells a restore of the diver's own logbook from
 somebody else's: an emergency contact taken unseen from another person's would be the
 wrong person to call, and a portrait would put another person's face beside the diver's
@@ -1435,7 +1449,7 @@ one. Beyond generic JSON concerns:
   carry) that together form a movement history, and the registry entries a dive site and
   a contact carry (§6.10, §6.18), which name a place the diver has been, or a party they
   dealt with, as exactly as a pin does and which anyone can look up; the diver's name, email
-  address, phone number and date of birth, their dive insurance, and their heart rate through every dive whose computer
+  address, phone number and date of birth, their dive insurance, the clubs and federations they belong to and their member numbers, and their heart rate through every dive whose computer
   measured one (§6.4), which is data about their health; an emergency contact's name and phone number, and the
   people the diver was with — their names, emails, phones, the
   diver's notes about them and their links (§6.20), which point at their accounts outside

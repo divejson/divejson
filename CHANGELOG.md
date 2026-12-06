@@ -7,6 +7,22 @@ repositories.
 
 ## Unreleased
 
+- **A diver carries memberships (§5.3, §6.1, §9).** A diver belongs to agencies, federations
+  and clubs, each with a member number, and a logbook had nowhere to keep one. The reference
+  implementation stores them, and ships them under its `opendiving` producer key as
+  `agency_memberships`, the path §5.5 describes into the core. §6.1's Diver gains an OPTIONAL
+  `memberships` after `insurances`, an array of a new **Membership** in the source's own order:
+  an embedded object with no uuid, a REQUIRED `organisation` of 1 to 255 characters, an OPTIONAL
+  `number` of at most 64 and an OPTIONAL `website`, the schema's definition of a Link's `url`
+  (§6.18) reused, so absolute with its scheme and at most 512. `organisation` is free text
+  rather than §6.16's `agency` vocabulary, because clubs and national federations issue no
+  cards, and an insurer's number stays an Insurance's. A reader SHOULD NOT apply the member to
+  an existing account without the importing diver confirming it, §5.3 names memberships among
+  the embedded objects and §9 counts them in the dossier. The member is additive, so it lands
+  inside 1.0 with `$id`, `title` and `version` untouched. `demo-logbook`'s diver carries two,
+  a federation with every member and a club with only its name, and `fixtures/invalid/` gains
+  `membership-without-organisation` and `membership-website-without-scheme`.
+
 - **A contact carries `external_ids` (§3, §5.3, §6.10, §6.18, §6.20, §9).** A contact taken
   from a registry's record of a business — an OpenStreetMap element, a Wikidata item — kept
   nothing that said which record it was, though a dive site and a species already carry the
