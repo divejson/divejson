@@ -157,6 +157,11 @@ converters and the `conform` runner, on PyPI as
 in its own repository, vendors a pinned copy of this one, and is run against these fixtures
 like any other. A port in another language is welcome to the same arrangement.
 
+[michidk/divejson-rs](https://github.com/michidk/divejson-rs) is a port to Rust, on crates.io
+as [`divejson`](https://crates.io/crates/divejson): a typed model, a reader and a writer that
+validate, and optional UDDF conversion. It vendors a pinned copy of this repository and its
+tests run these fixtures; it is a library and provides no `conform` command.
+
 ## Contributing
 
 Problems, ambiguities, and proposals are GitHub issues — a real document that the spec
